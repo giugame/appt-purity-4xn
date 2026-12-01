@@ -2,7 +2,7 @@
 
 Companion manuscript, exact integer/rational verification scripts, and Lean 4 formalization for:
 
-> **Max Ma**, *Maximum Purity of Absolutely Separable and Absolutely PPT States in $4 \otimes n$ Systems and Sharp Low-Dimensional Thresholds* (Department of Physics, University of Toronto).
+> **Max Ma**, *Maximum Purity of Absolutely Separable and Absolutely PPT States in $4 \otimes n$ Systems and Sharp Low-Dimensional Thresholds* (Department of Chemical and Physical Sciences, University of Toronto Mississauga).
 
 ## Main Results
 
