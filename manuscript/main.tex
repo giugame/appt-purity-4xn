@@ -6,6 +6,7 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -31,7 +32,7 @@
 \title{\textbf{Maximum Purity of Absolutely Separable and Absolutely PPT States in $4 \otimes n$ Systems and Sharp Low-Dimensional Thresholds}}
 
 \author{Max Ma\\[4pt]
-\small Department of Physics, University of Toronto, Toronto, ON, Canada}
+\small Department of Chemical and Physical Sciences, University of Toronto Mississauga, Mississauga, ON, Canada}
 
 \date{\today}
 
@@ -88,20 +89,21 @@ These results leave a sharply defined intermediate window $4 \le m \le 9$ (and $
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{5pt}
 \caption{Status of the inscribed-polytope maximum purity conjecture for $\APPT_{m,n}$ and $\ASEP_{m,n}$ ($n \ge m$).}
 \label{tab:status}
 \vspace{4pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Local dimension $m$ & Known prior to this work & Established in this paper \\
+Dimension $m$ & Known prior to this work & Established in this paper \\
 \midrule
 $m=2$ & Holds for all $n \ge 2$~\cite{VerstraeteAudenaertDeMoor2001,Johnston2013,AhiableKothakondaWinter2026} & --- \\
 $m=3$ & Holds for all $n \ge 3$~\cite{Tran2026Qutrit} & --- \\
-$m=4$ & Holds for $n \ge 28$~\cite{Tran2026Purity}; $4 \le n \le 27$ open & \textbf{Holds for all $n \ge 4$ with uniqueness (Theorem~\ref{thm:4xn})} \\
-$m=5$ & Holds for $n \ge 41$~\cite{Tran2026Purity}; $5 \le n \le 40$ open & \textbf{Holds for all $n \ge 25$ with uniqueness (Theorem~\ref{thm:5xn})} \\
-$6 \le m \le 9$ & Holds for large $n$~\cite{Tran2026Purity}; small $n$ open & \textbf{No counterexample in Tran's family (Theorem~\ref{thm:sharp10})} \\
-$m \ge 10$ & False at $n = 4m-2, 4m$~\cite{Tran2026Purity} & $m=10$ is sharp for Tran's $p=1$ family (Theorem~\ref{thm:sharp10}) \\
+$m=4$ & Holds for $n \ge 28$~\cite{Tran2026Purity}; $4 \le n \le 27$ open & \textbf{All $n \ge 4$ with uniqueness (Thm.~\ref{thm:4xn})} \\
+$m=5$ & Holds for $n \ge 41$~\cite{Tran2026Purity}; $5 \le n \le 40$ open & \textbf{All $n \ge 25$ with uniqueness (Thm.~\ref{thm:5xn})} \\
+$6 \le m \le 9$ & Holds for large $n$~\cite{Tran2026Purity}; small $n$ open & \textbf{No counterexample in Tran's family (Thm.~\ref{thm:sharp10})} \\
+$m \ge 10$ & False at $n = 4m-2, 4m$~\cite{Tran2026Purity} & $m=10$ sharp for Tran's $p=1$ family (Thm.~\ref{thm:sharp10}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -218,7 +220,7 @@ Choosing $U$ to align the eigenbasis of $\rho_0$ in descending order with the ei
 
 Notice that~\eqref{eq:vcut} is precisely $\tfrac{1}{2} v^\top L_\sigma(\lambda) v \ge 0$ for an ordering $\sigma \in \Sigma_\pm$ compatible with $v$, valid directly even when $v$ has tied or zero coordinates without invoking continuity. In particular, choosing $v = (1,1,0,\dots,0)$ gives $\lambda_d + \lambda_{d-1} + \lambda_{d-2} \ge \lambda_1$, and choosing $v = (1,1,\dots,1)$ gives the symmetric head--tail inequality $\sum_{j=1}^{s_m} \lambda_{d+1-j} \ge \sum_{j=1}^{r_m} \lambda_j$.
 
-\subsection{Gap coordinates and $m^2$-dimensional cone compression}
+\subsection{Gap coordinates and \texorpdfstring{$m^2$}{m\^{}2}-dimensional cone compression}
 
 Introduce the nonnegative spectral gaps
 \[
@@ -267,7 +269,7 @@ Let $z \in \R_{\ge 0}^d$ be the gap vector of $\lambda \in \mathcal{Q}_{m,n}(\ma
 Passing from gap vectors to spectra $\lambda$ is linear and sends every nonzero nonnegative gap vector to a nonzero nonnegative vector with positive trace $T_g > 0$. Normalizing each generator $g \mapsto \mu_g \coloneqq \lambda(g)/T_g$ and absorbing the positive factors $T_g$ into convex weights writes $\lambda$ as a convex combination of $\{\mu_g : g \in \mathcal{G}_{m,n}(\mathcal{V})\}$. Because $F(\lambda) = \sum_{i=1}^d \lambda_i^2$ is strictly convex on $\R^d$, Jensen's inequality gives $F(\lambda) \le P$, with equality possible only if every generator carrying positive weight satisfies $F(\mu_g) = P$ and hence equals $\mu^*$.
 \end{proof}
 
-\subsection{Shift-invariant quadratic criterion for unbounded $n$}
+\subsection{Shift-invariant quadratic criterion for unbounded \texorpdfstring{$n$}{n}}
 
 Fix a compressed generator $y \in \mathcal{R}$ and write its unnormalized $m^2$-slot spectrum as $w_i \coloneqq \sum_{j=i}^{m^2} y_j$ ($1 \le i \le m^2$). Let
 \[
@@ -313,7 +315,7 @@ Viewing the right-hand side as a quadratic polynomial in the real variable $x = 
 Lemma~\ref{lem:shift-inv} is what makes unbounded-$n$ certification completely elementary: instead of checking $O(n)$ distinct placements for each ray, a single polynomial inequality in $n$ of degree at most $3$ (when $\alpha/\beta$ is a rational function of $n$ of degree at most $2$ in the denominator) simultaneously eliminates every middle placement for all $n \ge n_0$.
 
 %======================================================================
-\section{Proof of Theorem~\ref{thm:4xn}: All $4 \otimes n$ Systems}
+\section{Proof of Theorem~\ref{thm:4xn}: All \texorpdfstring{$4 \otimes n$}{4 x n} Systems}
 \label{sec:4xn}
 %======================================================================
 
@@ -348,7 +350,7 @@ $(11,9,6,1)$ & $-99$ & $-165$ & $-219$ & $-230$ & $-239$ & $-245$ & $-244$ & $-2
 \end{tabular}
 \end{table}
 
-\subsection{Complete extreme-ray structure of $\mathcal{K}_4(\mathcal{V}_4)$}
+\subsection{Complete extreme-ray structure of \texorpdfstring{$\mathcal{K}_4(\mathcal{V}_4)$}{K4(V4)}}
 
 \begin{proposition}
 \label{prop:225rays}
@@ -363,7 +365,7 @@ Consequently, by Lemma~\ref{lem:lift}, for every $n \ge 4$ the outer polytope $\
 \]
 lifted generators.
 
-\subsection{Finite range ($4 \le n \le 15$) and infinite range ($n \ge 16$)}
+\subsection{Finite range (\texorpdfstring{$4 \le n \le 15$}{4 <= n <= 15}) and infinite range (\texorpdfstring{$n \ge 16$}{n >= 16})}
 
 The two conjectured maximizing spectra appear directly as lifted generators in $\mathcal{G}_{4,n}(\mathcal{V}_4)$:
 \begin{itemize}[leftmargin=2em]
@@ -426,7 +428,7 @@ Combining the finite and infinite bounds with Lemma~\ref{lem:lift} proves that f
 with a unique maximizer $\lambda^*$ on $\mathcal{Q}_{4,n}(\mathcal{V}_4)$ given by~\eqref{eq:winning-spectra}. On the other hand, both $\lambda^{\mathrm{sp}}_{4,n}$ and $\lambda^{\mathrm{ct}}_{4,n}$ belong to the inscribed polytope $\mathcal{P}_{4,n}$~\cite{AhiableKothakondaWinter2026}, and Tran~\cite[Theorem~C]{Tran2026Purity} proved that $\mathcal{P}_{m,n} \subseteq \ASEP_{m,n} \subseteq \APPT_{m,n}$ for all $n \ge m \ge 2$. Therefore $\lambda^* \in \ASEP_{4,n} \subseteq \APPT_{4,n} \subseteq \mathcal{Q}_{4,n}(\mathcal{V}_4)$, forcing equality of the maxima and uniqueness of the maximizing ordered spectrum in both $\APPT_{4,n}$ and $\ASEP_{4,n}$. \hfill $\square$
 
 %======================================================================
-\section{Proof of Theorem~\ref{thm:5xn}: Improved Threshold for $5 \otimes n$}
+\section{Proof of Theorem~\ref{thm:5xn}: Improved Threshold for \texorpdfstring{$5 \otimes n$}{5 x n}}
 \label{sec:5xn}
 %======================================================================
 
@@ -487,7 +489,7 @@ For $5 \le n \le 24$, the three $0/1$ cuts in $\mathcal{V}_5$ leave a strictly p
 \end{remark}
 
 %======================================================================
-\section{Proof of Theorem~\ref{thm:sharp10}: Sharpness of $m=10$ in Tran's Family}
+\section{Proof of Theorem~\ref{thm:sharp10}: Sharpness of \texorpdfstring{$m=10$}{m=10} in Tran's Family}
 \label{sec:sharp10}
 %======================================================================
 
@@ -516,7 +518,7 @@ Take $P = \Pconj(m,n) = a/b$ in lowest terms. Under the bijection $u = v/(1-v)$ 
 \]
 where $B_{i,4}(v) = \binom{4}{i} v^i (1-v)^{4-i}$ are the degree-$4$ Bernstein basis polynomials on $[0,1]$. Scaling by $12 = \operatorname{lcm}\{\binom{4}{i}\}$ produces an integer Bernstein coefficient vector $\bigl(12 q_0,\, 3 q_1,\, 2 q_2,\, 3 q_3,\, 12 q_4\bigr)$. Because the Bernstein basis is nonnegative on $[0,1]$, nonnegativity of all coefficients certifies $D_{m,n,h,P}(u) \ge 0$ on $[0,\infty)$. If any coefficient is negative, exact de Casteljau midpoint subdivision (performed purely in integers by scaling by $2^4 = 16$ at each split) partitions $[0,1]$ into subintervals until every subinterval has nonnegative Bernstein coefficients.
 
-Running this exact integer procedure across all $m \in \{4, \dots, 9\}$, all $m \le n < 2m^2 - 4$, and all $h \in [r_m, mn - s_m]$ certifies all **$195{,}810$** admissible triples $(m,n,h)$ with a maximum subdivision depth of only $2$. The same check also certifies the $m=3$ base case ($176$ finite triples, depth at most $2$).
+Running this exact integer procedure across all $m \in \{4, \dots, 9\}$, all $m \le n < 2m^2 - 4$, and all $h \in [r_m, mn - s_m]$ certifies all $195{,}810$ admissible triples $(m,n,h)$ with a maximum subdivision depth of only $2$. The same check also certifies the $m=3$ base case ($176$ finite triples, depth at most $2$).
 
 \paragraph{Case 2: Unbounded range ($n \ge 2m^2 - 4$).}
 Although~\cite[Theorem~A]{Tran2026Purity} already covers $n \ge 2m^2 - 4$, we obtain an elementary, self-contained proof directly from~\eqref{eq:quartic-D} using the central branch benchmark $P_{\mathrm{ct}}(m,n) \le \Pconj(m,n)$. Fix $m \in \{3, \dots, 9\}$ and split $n = (2m^2 - 4) + e + 2j$ into its two parity progressions ($e \in \{0, 1\}$, $j \in \Z_{\ge 0}$). We verify that every coefficient $q_i(h)$ ($0 \le i \le 4$) is nonnegative for all $h \in [0, mn]$ (and hence for all $h \in [r_m, mn-s_m]$):
@@ -540,7 +542,8 @@ Because computer-assisted proofs of spectral inequalities can be vulnerable to f
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{5pt}
 \caption{Machine-checked Lean~4 theorems certifying the spectral and polytope core of Theorem~\ref{thm:4xn}. Standard axioms denote Lean's foundational triple \{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}.}
 \label{tab:lean}
 \vspace{4pt}
@@ -578,7 +581,7 @@ Our results narrow the unresolved frontier of the inscribed-polytope purity conj
 
 The author thanks the developers of Lean~4 and Mathlib for maintaining the formal verification ecosystem. Large-language-model reasoning assistants were used during numerical exploration, search for the integer cut vectors in~\eqref{eq:four-vectors}, and drafting of the Lean~4 formalization; every mathematical proof, exact integer certificate, and formal theorem was independently audited and verified deterministically by exact rational arithmetic and the Lean~4 kernel, and the author takes full responsibility for all results.
 
-All exact Python verification scripts, JSON certificates, and the complete Lean~4 project (\texttt{APPT}) needed to reproduce Theorems~\ref{thm:4xn}--\ref{thm:sharp10} are publicly available in the companion repository.
+All exact Python verification scripts, JSON certificates, and the complete Lean~4 project (\texttt{APPT}) needed to reproduce Theorems~\ref{thm:4xn}--\ref{thm:sharp10} are publicly available at \url{https://github.com/giugame/appt-purity-4xn}.
 
 \bibliographystyle{unsrt}
 \bibliography{refs}
