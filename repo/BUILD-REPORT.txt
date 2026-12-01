@@ -1,0 +1,25 @@
+APPT Step 3B verification
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Python 3.12.10
+Mathlib v4.19.0, c44e0c8ee63ca166450922a373c7409c5d26b00b
+lake build: completed successfully
+
+APPT.four_vectors: [propext]
+APPT.cone_complete: [propext, Quot.sound, Classical.choice]
+APPT.ray_extreme: [propext, Quot.sound, Classical.choice]
+APPT.primitive: [propext]
+APPT.expanded_complete: [propext, Quot.sound, Classical.choice]
+APPT.stats_from_same_rays: []
+APPT.all_finite: []
+APPT.all_signs: [propext]
+APPT.central_optimum: [propext, Quot.sound, Classical.choice]
+APPT.every_vertex: [propext, Quot.sound, Classical.choice]
+APPT.spectrum_bound: [propext, Quot.sound, Classical.choice]
+APPT.normalized_purity: [propext, Classical.choice, Quot.sound]
+APPT.polytope_bound: [propext, Quot.sound, Classical.choice]
+APPT.polytope_attained: [propext, Quot.sound, Classical.choice]
+
+PASS: 225 independently enumerated rays, 34104 lifted vertices, 448 strict polynomial certificates.
+PASS m=5: n=25 PSD exclusion; 749 strict polynomial certificates for every n>=26.
+PASS Bernstein: 195810 triples and 12 infinite progressions at m=4..9; qutrit base case; positive m=10 control.
+PASS: all three regenerated certificates equal the distributed JSON.

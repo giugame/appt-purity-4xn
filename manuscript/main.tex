@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\APPT}{\mathrm{APPT}}
+\newcommand{\ASEP}{\mathrm{ASEP}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Pconj}{P_{\mathrm{conj}}}
+
+\title{\textbf{Maximum Purity of Absolutely Separable and Absolutely PPT States in $4 \otimes n$ Systems and Sharp Low-Dimensional Thresholds}}
+
+\author{Max Ma\\[4pt]
+\small Department of Physics, University of Toronto, Toronto, ON, Canada}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A bipartite quantum state on $\C^m \otimes \C^n$ ($n \ge m \ge 2$) is called absolutely positive under partial transposition (APPT) if $U\rho U^\dagger$ has positive partial transpose for every global unitary $U$, and absolutely separable (ASEP) if $U\rho U^\dagger$ remains separable for every $U$. Ahiable, Kothakonda, and Winter recently conjectured that the maximum purity $\Tr(\rho^2)$ over $\APPT_{m,n}$ is always attained on an explicit inscribed polytope $\mathcal{P}_{m,n} \subseteq \APPT_{m,n}$. Tran subsequently established this conjecture for all qutrit--qudit systems ($m=3$) and for large $n$ ($n \ge 2m^2-4$ for even $m$, $n \ge 2m^2-m-4$ for odd $m$), while refuting both branches of the conjecture for every $m \ge 10$ via an explicit family of three-level boundary spectra.
+
+In this paper we resolve the intermediate regime in three directions. First, we prove that the inscribed-polytope purity conjecture holds for \emph{all} $4 \otimes n$ systems ($n \ge 4$): both $\APPT_{4,n}$ and $\ASEP_{4,n}$ attain the exact same maximum purity, achieved at a unique ordered spectrum. The upper bound follows from an outer spectral polytope cut out by just four explicit integer test vectors in Hildebrand's criterion, and the entire spectral cone reduction, extreme-ray completeness, finite vertex evaluation, and infinite parity-polynomial certificates are machine-checked in Lean~4 with zero \texttt{sorry}s and no custom axioms. Second, for $5 \otimes n$ systems we lower the known threshold for the central purity maximum and its uniqueness from $n \ge 41$ down to all $n \ge 25$, using three $0/1$ cuts together with an explicit PSD exclusion at $n=25$ and an unbounded-range quadratic invariant. Third, using exact integer Bernstein subdivision on $195{,}810$ finite parameter triples together with twelve unbounded parity progressions, we prove that Tran's three-level boundary family yields no counterexample for any $3 \le m \le 9$ and any $n \ge m$, establishing that $m=10$ is the sharp minimal local dimension for counterexamples within that family.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+How close can a quantum state be to a pure state without ever being able to generate entanglement under global unitary evolution? This question sits at the heart of the \emph{separability-from-spectrum} problem introduced by Ku{\'s} and {\.Z}yczkowski~\cite{KusZyczkowski2001} and developed by Verstraete, Audenaert, and De Moor~\cite{VerstraeteAudenaertDeMoor2001}, Gurvits and Barnum~\cite{GurvitsBarnum2002}, Hildebrand~\cite{Hildebrand2007}, and Johnston~\cite{Johnston2013}. A density operator $\rho$ on $\C^m \otimes \C^n$ ($n \ge m \ge 2$, $d = mn$) is \emph{absolutely separable} ($\rho \in \ASEP_{m,n}$) if $U\rho U^\dagger$ is separable for all $U \in \mathrm{U}(d)$, and \emph{absolutely PPT} ($\rho \in \APPT_{m,n}$) if $(U\rho U^\dagger)^{\Gamma} \ge 0$ for all $U \in \mathrm{U}(d)$, where $\Gamma$ denotes partial transposition on the first subsystem. Both properties depend solely on the ordered eigenvalue spectrum $\lambda = (\lambda_1, \dots, \lambda_d)$ with $\lambda_1 \ge \cdots \ge \lambda_d \ge 0$ and $\sum_{i=1}^d \lambda_i = 1$.
+
+While $\ASEP_{m,n} \subseteq \APPT_{m,n}$ always holds, equality is known only for $m=2$~\cite{VerstraeteAudenaertDeMoor2001,Johnston2013}, and deciding whether $\ASEP_{m,n} = \APPT_{m,n}$ for $m \ge 3$ remains open~\cite{ArunachalamJohnstonRusso2015,WangChenSong2026}. By contrast, Hildebrand~\cite{Hildebrand2007} gave an exact characterization of $\APPT_{m,n}$ in terms of a finite system of $m \times m$ linear matrix inequalities (LMIs) linear in $\lambda$. In particular, identifying $\APPT_{m,n}$ with the set of ordered spectra of APPT states yields a compact convex spectrahedron in the ordered probability simplex~\cite{AhiableKothakondaWinter2026}.
+
+A natural quantitative invariant of this spectrahedron is its maximum purity
+\[
+  F(\lambda) \coloneqq \sum_{i=1}^{d} \lambda_i^2 = \Tr(\rho^2),
+\]
+which measures the largest Euclidean distance from the maximally mixed state compatible with remaining PPT (or separable) along the entire unitary orbit. Recently, Ahiable, Kothakonda, and Winter~\cite{AhiableKothakondaWinter2026} studied the geometry of $\APPT_{m,n}$ and constructed an explicit inscribed polytope $\mathcal{P}_{m,n} \subseteq \APPT_{m,n}$ whose maximal purity is achieved at one of two elementary two-level spectra. Defining
+\begin{equation}
+\label{eq:Pconj}
+  \Pconj(m,n) \coloneqq
+  \begin{cases}
+    \dfrac{mn+8}{(mn+2)^2}, & n < n^*(m), \\[9pt]
+    \dfrac{m}{(m^2-1)n}, & n \ge n^*(m),\ (m-1)n \text{ even}, \\[9pt]
+    \dfrac{mn(m^2-1)+2m}{\bigl((m^2-1)n+1\bigr)^2}, & n \ge n^*(m),\ (m-1)n \text{ odd},
+  \end{cases}
+\end{equation}
+where the branch crossover occurs at
+\[
+  n^*(m) \coloneqq \frac{2(m^2-2) + 2\sqrt{(m^2-1)(m^2-4)}}{m},
+\]
+they formulated the \emph{inscribed-polytope purity conjecture} (Conjecture~6.7 of~\cite{AhiableKothakondaWinter2026}): for all $n \ge m \ge 2$ with $n > 2$, $\max_{\lambda \in \APPT_{m,n}} F(\lambda) = \Pconj(m,n)$, attained at
+\begin{equation}
+\label{eq:winning-spectra}
+  \lambda^{\mathrm{sp}}_{m,n} \coloneqq \frac{\bigl(3,\, 1^{[d-1]}\bigr)}{d+2}
+  \quad (n < n^*(m)),
+  \qquad
+  \lambda^{\mathrm{ct}}_{m,n} \coloneqq \frac{\bigl((m+1)^{[t]},\, (m-1)^{[d-t]}\bigr)}{(m-1)d + 2t}
+  \quad (n \ge n^*(m)),
+\end{equation}
+where $a^{[k]}$ denotes $k$ copies of $a$ and $t \coloneqq \lceil (m-1)n/2 \rceil$.
+
+Soon afterward, Tran achieved two decisive advances. In~\cite{Tran2026Qutrit}, he proved the conjecture in full for every qutrit--qudit system ($m=3$, $n \ge 3$), showing that $\APPT_{3,n}$ and $\ASEP_{3,n}$ share the exact maximum $\Pconj(3,n)$ at the unique ordered spectrum~\eqref{eq:winning-spectra}. In~\cite{Tran2026Purity}, he proved that $\mathcal{P}_{m,n} \subseteq \ASEP_{m,n}$ in all bipartite dimensions, established the conjecture whenever $n \ge 2m^2-4$ (even $m$) or $n \ge 2m^2-m-4$ (odd $m$), and—surprisingly—\emph{disproved} both branches of Conjecture~6.7 for every $m \ge 10$ using an explicit three-level boundary family at $n = 4m-2$ and $n = 4m$.
+
+These results leave a sharply defined intermediate window $4 \le m \le 9$ (and $m \le n < 2m^2-4$) where neither a proof nor a counterexample was known. In this paper we settle $m=4$ completely, substantially tighten the threshold for $m=5$, and determine the exact reach of Tran's counterexample mechanism across all $3 \le m \le 9$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Status of the inscribed-polytope maximum purity conjecture for $\APPT_{m,n}$ and $\ASEP_{m,n}$ ($n \ge m$).}
+\label{tab:status}
+\vspace{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Local dimension $m$ & Known prior to this work & Established in this paper \\
+\midrule
+$m=2$ & Holds for all $n \ge 2$~\cite{VerstraeteAudenaertDeMoor2001,Johnston2013,AhiableKothakondaWinter2026} & --- \\
+$m=3$ & Holds for all $n \ge 3$~\cite{Tran2026Qutrit} & --- \\
+$m=4$ & Holds for $n \ge 28$~\cite{Tran2026Purity}; $4 \le n \le 27$ open & \textbf{Holds for all $n \ge 4$ with uniqueness (Theorem~\ref{thm:4xn})} \\
+$m=5$ & Holds for $n \ge 41$~\cite{Tran2026Purity}; $5 \le n \le 40$ open & \textbf{Holds for all $n \ge 25$ with uniqueness (Theorem~\ref{thm:5xn})} \\
+$6 \le m \le 9$ & Holds for large $n$~\cite{Tran2026Purity}; small $n$ open & \textbf{No counterexample in Tran's family (Theorem~\ref{thm:sharp10})} \\
+$m \ge 10$ & False at $n = 4m-2, 4m$~\cite{Tran2026Purity} & $m=10$ is sharp for Tran's $p=1$ family (Theorem~\ref{thm:sharp10}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Main results}
+
+Our first main theorem extends Tran's qutrit--qudit theorem~\cite{Tran2026Qutrit} to all ququart--qudit systems.
+
+\begin{theorem}[Exact maximum purity for $4 \otimes n$]
+\label{thm:4xn}
+For every integer $n \ge 4$, the sets $\APPT_{4,n}$ and $\ASEP_{4,n}$ have the same maximum purity, namely
+\[
+  \max_{\lambda \in \APPT_{4,n}} F(\lambda)
+  \;=\; \max_{\lambda \in \ASEP_{4,n}} F(\lambda)
+  \;=\; \Pconj(4,n)
+  \;=\;
+  \begin{cases}
+    \dfrac{4n+8}{(4n+2)^2}, & 4 \le n \le 13, \\[8pt]
+    \dfrac{4}{15n}, & n \ge 14,\ n \text{ even}, \\[8pt]
+    \dfrac{4(15n+2)}{(15n+1)^2}, & n \ge 14,\ n \text{ odd}.
+  \end{cases}
+\]
+Moreover, in every dimension $4 \otimes n$ ($n \ge 4$), the maximum is attained at a \emph{unique} ordered spectrum—namely $\lambda^{\mathrm{sp}}_{4,n}$ for $4 \le n \le 13$ and $\lambda^{\mathrm{ct}}_{4,n}$ with $t = \lceil 3n/2 \rceil$ for $n \ge 14$—so the maximizing density matrices in both $\APPT_{4,n}$ and $\ASEP_{4,n}$ form a single global unitary orbit.
+\end{theorem}
+
+Unlike a case-by-case patchwork relying on~\cite{Tran2026Purity} for $n \ge 28$, our proof of Theorem~\ref{thm:4xn} is completely uniform for all $n \ge 4$. It replaces the full twelve-matrix Hildebrand LMI system by a single outer polytope defined by \emph{four} fixed integer test vectors:
+\begin{equation}
+\label{eq:four-vectors}
+  v^{(1)} = (1,1,0,0), \qquad
+  v^{(2)} = (1,1,1,1), \qquad
+  v^{(3)} = (9,9,2,0), \qquad
+  v^{(4)} = (11,9,6,1).
+\end{equation}
+In gap coordinates $z_j = \lambda_j - \lambda_{j+1}$, all middle coordinates $6 \le j \le 4n-10$ play identical roles in the four cuts, collapsing the vertex enumeration to a single $16$-dimensional cone with exactly $225$ primitive extreme rays ($26$ of which carry a movable middle gap). All finite vertices for $4 \le n \le 15$ ($9{,}564$ lifted vertices; also independently checked through $n=27$, covering $34{,}104$ vertices) and all $448$ parity-separated cubic Newton polynomials covering $n \ge 16$ are certified in Lean~4 (toolchain \texttt{v4.19.0} with pinned Mathlib \texttt{v4.19.0}) with zero \texttt{sorry}s and only Lean's three standard axioms.
+
+Our second theorem applies the same outer-polytope methodology and a quadratic shift invariant to $5 \otimes n$ systems, improving the threshold $n \ge 2(5)^2 - 5 - 4 = 41$ of~\cite{Tran2026Purity} by sixteen dimensions.
+
+\begin{theorem}[Improved central threshold for $5 \otimes n$]
+\label{thm:5xn}
+For every integer $n \ge 25$, the sets $\APPT_{5,n}$ and $\ASEP_{5,n}$ satisfy
+\[
+  \max_{\lambda \in \APPT_{5,n}} F(\lambda)
+  \;=\; \max_{\lambda \in \ASEP_{5,n}} F(\lambda)
+  \;=\; \frac{5}{24n},
+\]
+attained uniquely by the ordered central spectrum $\lambda^{\mathrm{ct}}_{5,n} = \bigl(3^{[2n]},\, 2^{[3n]}\bigr)/(12n)$.
+\end{theorem}
+
+The outer polytope in Theorem~\ref{thm:5xn} uses only the three $0/1$ test vectors $(1,1,0,0,0)$, $(1,1,1,0,0)$, and $(1,1,1,1,1)$, yielding $750$ compressed extreme rays. At $n=25$, an additional outer vertex with unnormalized weights $(9, 4^{[39]}, 3^{[85]})$ ties $5/(24\cdot 25) = 1/120$, but we rule it out of $\APPT_{5,25}$ directly via a single integer quadratic form $-18 < 0$ on its Hildebrand matrix. For every $n \ge 26$, $749$ strict quadratic Newton polynomials exclude all noncentral rays, while the central ray exhibits the exact algebraic deficit $5(h - 2n)^2$, giving an independent proof over the entire infinite range $n \ge 26$.
+
+Our third theorem examines why Tran's counterexample construction~\cite[Proposition~4.3]{Tran2026Purity} begins at $m=10$. That family consists of full-rank three-level APPT boundary spectra with one top eigenvalue $A$, $h-1$ middle eigenvalues $B$, and $mn-h$ bottom eigenvalues $C$, parameterized by $t > 1$ and $r_m \le h \le mn - s_m$, where $r_m = m(m-1)/2$ and $s_m = m(m+1)/2$.
+
+\begin{theorem}[Sharp threshold for Tran's $p=1$ boundary family]
+\label{thm:sharp10}
+For every $m \in \{3, 4, 5, 6, 7, 8, 9\}$, every integer $n \ge m$, every admissible multiplicity $h \in [r_m,\, mn - s_m]$, and every real parameter $t > 1$, the three-level APPT boundary spectrum $\lambda(m,n,h,t)$ of~\cite[Proposition~4.3]{Tran2026Purity} satisfies
+\[
+  F\bigl(\lambda(m,n,h,t)\bigr) \;\le\; \Pconj(m,n).
+\]
+Consequently, $m = 10$ is the sharp minimal local dimension at which Tran's simple-head three-level family violates Conjecture~6.7 of~\cite{AhiableKothakondaWinter2026}.
+\end{theorem}
+
+In addition to these three proved theorems, our preliminary numerical sweep of general multi-level and split-tail spectra across $4 \le m \le 9$ (over $4{,}700$ multi-start runs and exact grid scans) produced no verified counterexample, suggesting that the true minimal failure dimension of Conjecture~6.7 may in fact be $m = 10$ itself—or else requires a subtler spectral structure than simple-head three-level families.
+
+\medskip
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} derives the vector-cut outer polytopes directly from von Neumann's trace inequality, establishes the $m^2$-dimensional gap reduction, and proves the shift-invariant quadratic criterion used for unbounded $n$. Sections~\ref{sec:4xn}, \ref{sec:5xn}, and~\ref{sec:sharp10} prove Theorems~\ref{thm:4xn}, \ref{thm:5xn}, and~\ref{thm:sharp10}, respectively. Section~\ref{sec:formal} summarizes the Lean~4 formalization, axiom audit, and open questions.
+
+%======================================================================
+\section{Preliminaries and Spectral Outer Polytopes}
+\label{sec:prelim}
+%======================================================================
+
+Throughout the paper we fix local dimensions $n \ge m \ge 2$ and total dimension $d \coloneqq mn$, and write
+\[
+  r_m \coloneqq \frac{m(m-1)}{2}, \qquad
+  s_m \coloneqq \frac{m(m+1)}{2},
+\]
+so that $r_m + s_m = m^2 \le d$. Let $\Delta_d^{\downarrow} \coloneqq \{\lambda \in \R^d : \lambda_1 \ge \cdots \ge \lambda_d \ge 0,\ \sum_{i=1}^d \lambda_i = 1\}$ denote the ordered probability simplex. We identify $\APPT_{m,n}$ and $\ASEP_{m,n}$ with their corresponding subsets of $\Delta_d^{\downarrow}$.
+
+\subsection{Linear spectral cuts from Schmidt test vectors}
+
+The starting point of our upper bounds is an elementary, self-contained family of linear inequalities satisfied by every spectrum in $\APPT_{m,n}$.
+
+\begin{proposition}[Vector-cut inequality]
+\label{prop:vcut}
+Let $v = (v_1, \dots, v_m) \in \R_{\ge 0}^m$ be any nonzero nonnegative vector. Let $H_1(v) \ge \cdots \ge H_{r_m}(v)$ be the products $\{v_i v_j : 1 \le i < j \le m\}$ arranged in nonincreasing order, and let $B_1(v) \ge \cdots \ge B_{s_m}(v)$ be the products $\{v_i v_j : 1 \le i \le j \le m\}$ arranged in nonincreasing order. Then every $\lambda \in \APPT_{m,n}$ satisfies
+\begin{equation}
+\label{eq:vcut}
+  \sum_{j=1}^{s_m} B_j(v)\,\lambda_{d+1-j}
+  \;-\; \sum_{j=1}^{r_m} H_j(v)\,\lambda_j \;\ge\; 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix orthonormal bases $\{|e_i\rangle\}_{i=1}^m$ of $\C^m$ and $\{|f_j\rangle\}_{j=1}^n$ of $\C^n$, and set $|x\rangle \coloneqq \sum_{i=1}^m v_i |e_i f_i\rangle \in \C^m \otimes \C^n$. Direct computation gives
+\[
+  X \coloneqq (|x\rangle\langle x|)^{\Gamma}
+  = \sum_{i=1}^m v_i^2 |e_i f_i\rangle\langle e_i f_i|
+  + \sum_{1 \le i < j \le m} v_i v_j \bigl(|e_j f_i\rangle\langle e_i f_j| + |e_i f_j\rangle\langle e_j f_i|\bigr).
+\]
+This operator is block-diagonal: it has $m$ one-dimensional blocks with eigenvalues $v_i^2$, $r_m$ two-dimensional swap blocks each contributing one eigenvalue $+v_i v_j$ and one eigenvalue $-v_i v_j$, and $d - m^2 \ge 0$ zero eigenvalues. Hence the spectrum of $X$, listed in nondecreasing order $x^{\uparrow}_1 \le \cdots \le x^{\uparrow}_d$, consists of $-H_1(v) \le \cdots \le -H_{r_m}(v)$, followed by $d - m^2$ zeros, followed by $B_{s_m}(v) \le \cdots \le B_1(v)$.
+
+Now let $\lambda \in \APPT_{m,n}$ and $\rho_0 = \operatorname{diag}(\lambda)$. By definition, for every $U \in \mathrm{U}(d)$,
+\[
+  0 \;\le\; \langle x | (U \rho_0 U^\dagger)^{\Gamma} | x \rangle
+  \;=\; \Tr\bigl((U \rho_0 U^\dagger) X\bigr).
+\]
+Choosing $U$ to align the eigenbasis of $\rho_0$ in descending order with the eigenbasis of $X$ in ascending order (equivalently, taking the minimum over $\mathrm{U}(d)$ via von Neumann's trace inequality) yields
+\[
+  0 \;\le\; \min_{U \in \mathrm{U}(d)} \Tr\bigl((U \rho_0 U^\dagger) X\bigr)
+  \;=\; \sum_{k=1}^d \lambda_k x^{\uparrow}_k
+  \;=\; \sum_{j=1}^{s_m} B_j(v)\,\lambda_{d+1-j} - \sum_{j=1}^{r_m} H_j(v)\,\lambda_j. \qedhere
+\]
+\end{proof}
+
+Notice that~\eqref{eq:vcut} is precisely $\tfrac{1}{2} v^\top L_\sigma(\lambda) v \ge 0$ for an ordering $\sigma \in \Sigma_\pm$ compatible with $v$, valid directly even when $v$ has tied or zero coordinates without invoking continuity. In particular, choosing $v = (1,1,0,\dots,0)$ gives $\lambda_d + \lambda_{d-1} + \lambda_{d-2} \ge \lambda_1$, and choosing $v = (1,1,\dots,1)$ gives the symmetric head--tail inequality $\sum_{j=1}^{s_m} \lambda_{d+1-j} \ge \sum_{j=1}^{r_m} \lambda_j$.
+
+\subsection{Gap coordinates and $m^2$-dimensional cone compression}
+
+Introduce the nonnegative spectral gaps
+\[
+  z_j \coloneqq \lambda_j - \lambda_{j+1} \ge 0 \qquad (1 \le j \le d),
+\]
+with the convention $\lambda_{d+1} = 0$. Inverting gives $\lambda_k = \sum_{j=k}^d z_j$, and the trace constraint becomes $\sum_{j=1}^d j\,z_j = 1$.
+
+Substituting $\lambda_k = \sum_{j=k}^d z_j$ into~\eqref{eq:vcut} produces a linear form $\sum_{j=1}^d c_j(v)\, z_j \ge 0$ whose coefficients are the prefix sums of the signed sorted product sequence
+\[
+  \bigl(-H_1(v), \dots, -H_{r_m}(v),\; 0^{[d-m^2]},\; B_{s_m}(v), \dots, B_1(v)\bigr).
+\]
+Explicitly:
+\begin{equation}
+\label{eq:gap-coeffs}
+  c_j(v) =
+  \begin{cases}
+    -\sum_{a=1}^{j} H_a(v), & 1 \le j \le r_m - 1, \\[4pt]
+    -\sum_{a=1}^{r_m} H_a(v), & r_m \le j \le d - s_m, \\[4pt]
+    -\sum_{a=1}^{r_m} H_a(v) + \sum_{b=d+1-j}^{s_m} B_b(v), & d - s_m + 1 \le j \le d.
+  \end{cases}
+\end{equation}
+Note that at $j = d$, $c_d(v) = \sum_{i \le j} v_i v_j - \sum_{i < j} v_i v_j = \sum_{i=1}^m v_i^2 > 0$, confirming strict feasibility of the maximally mixed ray $z = e_d$.
+
+Crucially, every middle index $j \in \{r_m, r_m+1, \dots, d - s_m\}$ carries the \emph{exact same} coefficient $-\sum_{a=1}^{r_m} H_a(v)$ for every test vector $v$. Given a finite family $\mathcal{V} = \{v^{(1)}, \dots, v^{(L)}\} \subset \R_{\ge 0}^m \setminus \{0\}$, define the compressed $m^2$-dimensional polyhedral cone
+\[
+  \mathcal{K}_m(\mathcal{V}) \coloneqq \Bigl\{ y \in \R_{\ge 0}^{m^2} : \sum_{i=1}^{m^2} \tilde{c}_i(v)\, y_i \ge 0 \ \text{for all } v \in \mathcal{V} \Bigr\},
+\]
+where $\tilde{c}_1(v), \dots, \tilde{c}_{m^2}(v)$ are the $m^2$ distinct slot coefficients obtained from~\eqref{eq:gap-coeffs} by collapsing the $d - m^2 + 1$ middle coordinates $\{r_m, \dots, d - s_m\}$ into the single coordinate $y_{r_m}$.
+
+\begin{lemma}[Lifting extreme rays]
+\label{lem:lift}
+Let $\mathcal{Q}_{m,n}(\mathcal{V}) \subseteq \Delta_d^\downarrow$ be the outer polytope cut out by~\eqref{eq:vcut} for all $v \in \mathcal{V}$. Suppose $\mathcal{R} \subset \mathcal{K}_m(\mathcal{V}) \setminus \{0\}$ is a finite set of generators of the compressed cone $\mathcal{K}_m(\mathcal{V})$. For each $y \in \mathcal{R}$ and each middle placement $h \in \{r_m, \dots, d - s_m\}$ (with only one placement needed when $y_{r_m} = 0$), define the lifted gap vector $\mathrm{lift}_{d,h}(y) \in \R_{\ge 0}^d$ by placing $y_1, \dots, y_{r_m-1}$ at indices $1, \dots, r_m-1$, placing $y_{r_m}$ at index $h$, placing $y_{r_m+1}, \dots, y_{m^2}$ at indices $d - s_m + 1, \dots, d$, and setting all other entries to zero.
+
+Then every $\lambda \in \mathcal{Q}_{m,n}(\mathcal{V})$ lies in the convex hull of the trace-normalized spectra corresponding to the finite generator set
+\[
+  \mathcal{G}_{m,n}(\mathcal{V}) \coloneqq \bigl\{\mathrm{lift}_{d,h}(y) : y \in \mathcal{R},\ h \in \{r_m,\dots,d-s_m\}\bigr\}.
+\]
+In particular, if $F(\mu) \le P$ for every normalized spectrum $\mu$ arising from $\mathcal{G}_{m,n}(\mathcal{V})$, with equality for a unique normalized spectrum $\mu^*$, then $\max_{\lambda \in \mathcal{Q}_{m,n}(\mathcal{V})} F(\lambda) = P$ and $\mu^*$ is the unique maximizer on $\mathcal{Q}_{m,n}(\mathcal{V})$.
+\end{lemma}
+
+\begin{proof}
+Let $z \in \R_{\ge 0}^d$ be the gap vector of $\lambda \in \mathcal{Q}_{m,n}(\mathcal{V})$. Define the compressed vector $y \in \R_{\ge 0}^{m^2}$ by setting $y_{r_m} \coloneqq \sum_{h=r_m}^{d-s_m} z_h$ and copying the first $r_m - 1$ and last $s_m$ entries verbatim. By~\eqref{eq:gap-coeffs}, $y \in \mathcal{K}_m(\mathcal{V})$, so $y = \sum_{y^{(k)} \in \mathcal{R}} \alpha_k y^{(k)}$ with $\alpha_k \ge 0$. If $y_{r_m} = 0$, then $z_h = 0$ for all $r_m \le h \le d - s_m$, so $z = \sum_k \alpha_k \mathrm{lift}_{d,r_m}(y^{(k)})$. If $y_{r_m} > 0$, setting $w_h \coloneqq z_h / y_{r_m} \ge 0$ (which satisfies $\sum_h w_h = 1$) gives the exact conic decomposition
+\[
+  z = \sum_{h=r_m}^{d-s_m} \sum_{y^{(k)} \in \mathcal{R}} w_h \alpha_k \,\mathrm{lift}_{d,h}\bigl(y^{(k)}\bigr).
+\]
+Passing from gap vectors to spectra $\lambda$ is linear and sends every nonzero nonnegative gap vector to a nonzero nonnegative vector with positive trace $T_g > 0$. Normalizing each generator $g \mapsto \mu_g \coloneqq \lambda(g)/T_g$ and absorbing the positive factors $T_g$ into convex weights writes $\lambda$ as a convex combination of $\{\mu_g : g \in \mathcal{G}_{m,n}(\mathcal{V})\}$. Because $F(\lambda) = \sum_{i=1}^d \lambda_i^2$ is strictly convex on $\R^d$, Jensen's inequality gives $F(\lambda) \le P$, with equality possible only if every generator carrying positive weight satisfies $F(\mu_g) = P$ and hence equals $\mu^*$.
+\end{proof}
+
+\subsection{Shift-invariant quadratic criterion for unbounded $n$}
+
+Fix a compressed generator $y \in \mathcal{R}$ and write its unnormalized $m^2$-slot spectrum as $w_i \coloneqq \sum_{j=i}^{m^2} y_j$ ($1 \le i \le m^2$). Let
+\[
+  g \coloneqq y_{r_m} \ge 0, \qquad
+  \ell \coloneqq w_{r_m+1} = \sum_{j=r_m+1}^{m^2} y_j \ge 0, \qquad
+  R \coloneqq 2\ell + g.
+\]
+For any $d = mn \ge m^2$, placing $y_{r_m}$ at $h = r_m + k$ ($0 \le k \le d - m^2$) inserts $d - m^2$ additional entries into the spectrum: $k$ of them take the value $\ell + g$, and the remaining $d - m^2 - k$ take the value $\ell$. Denote by $T_0(n)$ and $E_0(n)$ the trace and squared Euclidean norm when $k = 0$ (all extra entries equal to $\ell$):
+\[
+  T_0(n) \coloneqq \sum_{i=1}^{m^2} w_i + (mn - m^2)\ell, \qquad
+  E_0(n) \coloneqq \sum_{i=1}^{m^2} w_i^2 + (mn - m^2)\ell^2.
+\]
+Then for any placement shift $k \in \{0, \dots, mn - m^2\}$,
+\begin{equation}
+\label{eq:shift-TE}
+  T(n,k) = T_0(n) + k g, \qquad
+  E(n,k) = E_0(n) + k\bigl((\ell+g)^2 - \ell^2\bigr) = E_0(n) + k g R.
+\end{equation}
+
+\begin{lemma}[Shift-invariant purity bound]
+\label{lem:shift-inv}
+Let $y \in \mathcal{R}$ have middle gap $g > 0$, and let $\alpha, \beta > 0$ be positive numbers. Define the placement-independent quantity
+\[
+  K(n) \coloneqq R\, T_0(n) - E_0(n).
+\]
+Then for every placement shift $k \in \{0, \dots, mn - m^2\}$, we have $R\,T(n,k) - E(n,k) = K(n)$. Moreover, if
+\begin{equation}
+\label{eq:disc-bound}
+  4\alpha\, K(n) - \beta\, R^2 \;>\; 0,
+\end{equation}
+then the normalized purity strictly satisfies $E(n,k)/T(n,k)^2 < \alpha/\beta$ for \emph{every} placement shift $k \in \{0, \dots, mn - m^2\}$.
+\end{lemma}
+
+\begin{proof}
+Using~\eqref{eq:shift-TE}, $R\,T(n,k) - E(n,k) = R(T_0(n)+kg) - (E_0(n)+kgR) = K(n)$, independent of $k$. Substituting $E(n,k) = R\,T(n,k) - K(n)$ yields
+\[
+  \alpha\, T(n,k)^2 - \beta\, E(n,k)
+  \;=\; \alpha\, T(n,k)^2 - \beta R\, T(n,k) + \beta\, K(n).
+\]
+Viewing the right-hand side as a quadratic polynomial in the real variable $x = T(n,k)$, its leading coefficient is $\alpha > 0$ and its discriminant is $\beta^2 R^2 - 4\alpha\beta K(n) = -\beta\bigl(4\alpha K(n) - \beta R^2\bigr)$. Whenever~\eqref{eq:disc-bound} holds, the discriminant is strictly negative, so $\alpha\, T(n,k)^2 - \beta\, E(n,k) > 0$ for all real $x$ and hence for every placement $k$.
+\end{proof}
+
+Lemma~\ref{lem:shift-inv} is what makes unbounded-$n$ certification completely elementary: instead of checking $O(n)$ distinct placements for each ray, a single polynomial inequality in $n$ of degree at most $3$ (when $\alpha/\beta$ is a rational function of $n$ of degree at most $2$ in the denominator) simultaneously eliminates every middle placement for all $n \ge n_0$.
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:4xn}: All $4 \otimes n$ Systems}
+\label{sec:4xn}
+%======================================================================
+
+Fix $m = 4$, so $r_4 = 6$, $s_4 = 10$, and $m^2 = 16$. The crossover in~\eqref{eq:Pconj} lies at
+\[
+  n^*(4) = \frac{28 + 2\sqrt{15 \cdot 12}}{4} = 7 + 3\sqrt{5} \approx 13.7082,
+\]
+so the single-spike branch governs $4 \le n \le 13$ and the central branch governs all $n \ge 14$.
+
+\subsection{Choice of the four cuts and why fewer do not suffice}
+
+By Proposition~\ref{prop:vcut}, the two canonical cuts from $v^{(1)} = (1,1,0,0)$ and $v^{(2)} = (1,1,1,1)$ hold on $\APPT_{4,n}$. However, direct vertex evaluation reveals that these two cuts alone leave a strictly positive outer-polytope excess over $\Pconj(4,n)$ at every $n \in \{4, \dots, 27\}$. Appending the third $0/1$ cut $(1,1,1,0)$ closes the gap for $17 \le n \le 27$, but still leaves positive outer gaps across $4 \le n \le 16$.
+
+Replacing $(1,1,1,0)$ by two carefully chosen integer vectors $v^{(3)} = (9,9,2,0)$ and $v^{(4)} = (11,9,6,1)$ produces the four-vector family $\mathcal{V}_4$ of~\eqref{eq:four-vectors}. Their sorted product lists and resulting $16$-coordinate gap rows $L_0, L_1, L_2, L_3$ from~\eqref{eq:gap-coeffs} are listed explicitly in Table~\ref{tab:4cuts}.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Exact integer gap-coordinate rows of the four Hildebrand vector cuts defining the $16$-dimensional cone $\mathcal{K}_4(\mathcal{V}_4)$. Columns $1$--$5$ correspond to $z_1,\dots,z_5$; column $6$ is the collapsed middle gap $z_{\mathrm{mid}}$; columns $7$--$16$ correspond to $z_{d-9},\dots,z_d$.}
+\label{tab:4cuts}
+\vspace{4pt}
+\begin{tabular}{@{}lrrrrrrrrrrrrrrrr@{}}
+\toprule
+Vector $v$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ & $13$ & $14$ & $15$ & $16$ \\
+\midrule
+$(1,1,0,0)$  & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $0$ & $1$ & $2$ \\
+$(1,1,1,1)$  & $-1$ & $-2$ & $-3$ & $-4$ & $-5$ & $-6$ & $-5$ & $-4$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ & $2$ & $3$ & $4$ \\
+$(9,9,2,0)$  & $-81$ & $-99$ & $-117$ & $-117$ & $-117$ & $-117$ & $-117$ & $-117$ & $-117$ & $-117$ & $-113$ & $-95$ & $-77$ & $4$ & $85$ & $166$ \\
+$(11,9,6,1)$ & $-99$ & $-165$ & $-219$ & $-230$ & $-239$ & $-245$ & $-244$ & $-238$ & $-229$ & $-218$ & $-182$ & $-128$ & $-62$ & $19$ & $118$ & $239$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complete extreme-ray structure of $\mathcal{K}_4(\mathcal{V}_4)$}
+
+\begin{proposition}
+\label{prop:225rays}
+The $16$-dimensional polyhedral cone $\mathcal{K}_4(\mathcal{V}_4) = \{y \in \R_{\ge 0}^{16} : L_i(y) \ge 0,\ i=0,1,2,3\}$ is generated by an explicit set $\mathcal{R}_4$ of exactly $225$ primitive integer extreme rays. Exactly $26$ rays in $\mathcal{R}_4$ satisfy $y_6 > 0$.
+\end{proposition}
+
+Two completely independent exact rational algorithms—incremental double description (Motzkin--Burger) and maximal signed-minor enumeration via Bareiss determinants—yield the identical set $\mathcal{R}_4$ of $225$ primitive rays. More strongly, we certify Proposition~\ref{prop:225rays} directly over arbitrary real vectors $y \in \R_{\ge 0}^{16}$ in Lean~4 without trusting any external enumeration: appending the four slack variables $s_i = L_i(y) \ge 0$ produces an augmented vector $x \in \R_{\ge 0}^{20}$ in a $16$-dimensional kernel. Any nonzero feasible $x$ satisfies thirteen explicit positive-support disjunctions deduced by linear arithmetic, from which a finite propositional cover identifies a ray $r^{(j)} \in \mathcal{R}_4$ whose augmented positive support is contained in that of $x$. Subtracting the minimal admissible coordinate ratio $t = \min_{r^{(j)}_i > 0} (x_i / r^{(j)}_i) > 0$ preserves feasibility while strictly shrinking the cardinality of the positive support. Induction on the support size yields a finite nonnegative conic decomposition of $y$ in terms of $\mathcal{R}_4$.
+
+Consequently, by Lemma~\ref{lem:lift}, for every $n \ge 4$ the outer polytope $\mathcal{Q}_{4,n}(\mathcal{V}_4)$ is contained in the convex hull of the normalized spectra of exactly
+\[
+  |\mathcal{G}_{4,n}(\mathcal{V}_4)| \;=\; 225 + 26(4n - 16)
+\]
+lifted generators.
+
+\subsection{Finite range ($4 \le n \le 15$) and infinite range ($n \ge 16$)}
+
+The two conjectured maximizing spectra appear directly as lifted generators in $\mathcal{G}_{4,n}(\mathcal{V}_4)$:
+\begin{itemize}[leftmargin=2em]
+  \item The single-spike ray $y^{\mathrm{sp}} = (2, 0^{[14]}, 1)$ (index $177$ in the $0$-based table) has $y^{\mathrm{sp}}_6 = 0$ and lifts to the unnormalized spectrum $(3, 1^{[4n-1]})$ with purity $(4n+8)/(4n+2)^2$.
+  \item The central ray $y^{\mathrm{ct}} = (0^{[5]}, 2, 0^{[9]}, 3)$ (index $87$) has $y^{\mathrm{ct}}_6 = 2$ and lifts at middle placement $h \in \{6, \dots, 4n-10\}$ to the unnormalized two-level spectrum $(5^{[h]}, 3^{[4n-h]})$.
+\end{itemize}
+
+\paragraph{Finite range ($4 \le n \le 15$).}
+Across $4 \le n \le 15$, there are $\sum_{n=4}^{15} \bigl(225 + 26(4n-16)\bigr) = 9{,}564$ lifted generators. Exact integer cross-multiplication verifies that every generator satisfies
+\[
+  \mathrm{num}(n)\, T^2 - \mathrm{den}(n)\, E \;\ge\; 0,
+\]
+where $\Pconj(4,n) = \mathrm{num}(n)/\mathrm{den}(n)$, with equality attained uniquely at $y^{\mathrm{sp}}$ for $4 \le n \le 13$ and uniquely at $y^{\mathrm{ct}}$ with placement $h = \lceil 3n/2 \rceil$ for $n \in \{14, 15\}$. As an additional consistency check, our independent Python verifier expands all $34{,}104$ lifted vertices through $n = 27$ (overlapping the infinite range on $16 \le n \le 27$); the smallest runner-up purity deficit across $4 \le n \le 27$ is $1/1{,}681{,}492{,}036$ at $n = 27$.
+
+\paragraph{Infinite range ($n \ge 16$): noncentral rays.}
+Fix $n \ge 16$ and consider any of the $224$ rays $y \in \mathcal{R}_4 \setminus \{y^{\mathrm{ct}}\}$. Let $(\alpha(n), \beta(n))$ be the numerator and denominator of $\Pconj(4,n)$ for a fixed parity of $n$:
+\[
+  (\alpha(n), \beta(n)) =
+  \begin{cases}
+    (4,\ 15n), & n \text{ even}, \\
+    \bigl(4(15n+2),\ (15n+1)^2\bigr), & n \text{ odd}.
+  \end{cases}
+\]
+Define the exact integer polynomial
+\[
+  Q_y^{\mathrm{par}}(n) \coloneqq
+  \begin{cases}
+    \alpha(n)\, T_0(n)^2 - \beta(n)\, E_0(n), & g = 0, \\
+    4\alpha(n)\bigl(R\, T_0(n) - E_0(n)\bigr) - \beta(n)\, R^2, & g > 0.
+  \end{cases}
+\]
+Because $T_0(n)$ and $E_0(n)$ are affine in $n$, $Q_y^{\mathrm{par}}(n)$ has degree at most $3$ in $n$ for both parities. Parameterizing $n = n_0 + 2j$ ($j \in \Z_{\ge 0}$, with $n_0 = 16$ for even $n$ and $n_0 = 17$ for odd $n$), every cubic polynomial admits its exact Newton forward-difference expansion
+\[
+  Q_y^{\mathrm{par}}(n_0 + 2j) \;=\; \sum_{r=0}^{3} \Delta^r_y \binom{j}{r}.
+\]
+Across all $224 \times 2 = 448$ ray--parity pairs, exact integer arithmetic (formally checked in Lean~4) confirms $\Delta^0_y > 0$ and $\Delta^r_y \ge 0$ for $r \in \{1, 2, 3\}$. Since $\binom{j}{r} \ge 0$ for all $j \ge 0$, every $Q_y^{\mathrm{par}}(n)$ is strictly positive for all $n \ge 16$. When $g = 0$ this directly gives $E_0(n)/T_0(n)^2 < \Pconj(4,n)$; when $g > 0$, Lemma~\ref{lem:shift-inv} gives $E(n,k)/T(n,k)^2 < \Pconj(4,n)$ for every placement $k$.
+
+\paragraph{Infinite range ($n \ge 16$): central ray optimization.}
+For $y^{\mathrm{ct}}$ placed at $h \in \{6, \dots, 4n-10\}$, the unnormalized spectrum $(5^{[h]}, 3^{[4n-h]})$ has trace $T = 12n + 2h$ and squared norm $E = 36n + 16h$. Direct algebra gives:
+\begin{itemize}[leftmargin=2em]
+  \item If $n = 2q$ is even, then
+  \[
+    4\, T^2 - 15n\, E \;=\; 4(24q + 2h)^2 - 30q(72q + 16h) \;=\; 16(h - 3q)^2 \;\ge\; 0,
+  \]
+  vanishing if and only if $h = 3q = \lceil 3n/2 \rceil$ (which lies in $[6, 4n-10]$ for all $n \ge 4$).
+  \item If $n = 2q + 1$ is odd, write $h = 3q + 2 + \delta$ ($\delta \in \Z$, where $3q + 2 = \lceil 3n/2 \rceil$). Then $T = 15n + 1 + 2\delta$ and $E = 4(15n+2) + 16\delta$, so a direct expansion yields
+  \[
+    4(15n+2)\, T^2 - (15n+1)^2 E \;=\; 16\,\delta\bigl((15n+2)\delta + (15n+1)\bigr) \;\ge\; 0.
+  \]
+  For $\delta \ge 1$ both factors are positive, while for $\delta = -k \le -1$ we have $k\bigl((15n+2)k - (15n+1)\bigr) \ge 1 > 0$. Equality holds if and only if $\delta = 0$, i.e., $h = \lceil 3n/2 \rceil$.
+\end{itemize}
+
+\paragraph{Completion of the proof of Theorem~\ref{thm:4xn}.}
+Combining the finite and infinite bounds with Lemma~\ref{lem:lift} proves that for every $n \ge 4$,
+\[
+  \max_{\lambda \in \APPT_{4,n}} F(\lambda)
+  \;\le\; \max_{\lambda \in \mathcal{Q}_{4,n}(\mathcal{V}_4)} F(\lambda)
+  \;=\; \Pconj(4,n),
+\]
+with a unique maximizer $\lambda^*$ on $\mathcal{Q}_{4,n}(\mathcal{V}_4)$ given by~\eqref{eq:winning-spectra}. On the other hand, both $\lambda^{\mathrm{sp}}_{4,n}$ and $\lambda^{\mathrm{ct}}_{4,n}$ belong to the inscribed polytope $\mathcal{P}_{4,n}$~\cite{AhiableKothakondaWinter2026}, and Tran~\cite[Theorem~C]{Tran2026Purity} proved that $\mathcal{P}_{m,n} \subseteq \ASEP_{m,n} \subseteq \APPT_{m,n}$ for all $n \ge m \ge 2$. Therefore $\lambda^* \in \ASEP_{4,n} \subseteq \APPT_{4,n} \subseteq \mathcal{Q}_{4,n}(\mathcal{V}_4)$, forcing equality of the maxima and uniqueness of the maximizing ordered spectrum in both $\APPT_{4,n}$ and $\ASEP_{4,n}$. \hfill $\square$
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:5xn}: Improved Threshold for $5 \otimes n$}
+\label{sec:5xn}
+%======================================================================
+
+Fix $m = 5$, so $r_5 = 10$, $s_5 = 15$, and $m^2 = 25$. Since $m$ is odd, $(m-1)n = 4n$ is always even and the central branch of~\eqref{eq:Pconj} simplifies to $\Pconj(5,n) = 5/(24n)$ for all $n \ge n^*(5) = (46 + 2\sqrt{24\cdot 21})/5 \approx 18.1800$. Tran~\cite[Theorem~A]{Tran2026Purity} proved that $5/(24n)$ is the exact maximum for $n \ge 2m^2 - m - 4 = 41$.
+
+Consider the $25$-dimensional outer cone $\mathcal{K}_5(\mathcal{V}_5)$ defined by the three elementary $0/1$ test vectors
+\[
+  \mathcal{V}_5 \coloneqq \bigl\{(1,1,0,0,0),\ (1,1,1,0,0),\ (1,1,1,1,1)\bigr\}.
+\]
+By Proposition~\ref{prop:vcut}, $\APPT_{5,n} \subseteq \mathcal{Q}_{5,n}(\mathcal{V}_5)$ for all $n \ge 5$. Two independent exact integer enumerations (incremental double description and maximal signed-minor enumeration) produce the identical set $\mathcal{R}_5$ of exactly $750$ primitive extreme rays of $\mathcal{K}_5(\mathcal{V}_5)$. Among these is the central ray $y^{\mathrm{ct}}_5 = (0^{[9]}, 1, 0^{[14]}, 2)$, whose lifts at placement $h \in \{10, \dots, 5n - 15\}$ have unnormalized spectrum $(3^{[h]}, 2^{[5n-h]})$.
+
+\paragraph{Central ray for all $n \ge 25$.}
+At placement $h$, the central lift has trace $T = 10n + h$ and squared norm $E = 20n + 5h$, giving the exact identity
+\[
+  5\, T^2 - 24n\, E \;=\; 5(10n+h)^2 - 24n(20n+5h) \;=\; 5(h - 2n)^2 \;\ge\; 0,
+\]
+with equality if and only if $h = 2n$ (which lies in $[10, 5n-15]$ for every $n \ge 5$). Thus the unique central maximizer is $\lambda^{\mathrm{ct}}_{5,n} = (3^{[2n]}, 2^{[3n]})/(12n) \in \mathcal{P}_{5,n} \subseteq \ASEP_{5,n}$.
+
+\paragraph{All $n \ge 26$: $749$ strict quadratic certificates.}
+For each of the $749$ noncentral rays $y \in \mathcal{R}_5 \setminus \{y^{\mathrm{ct}}_5\}$, apply the same criterion with $\alpha = 5$ and $\beta = 24n$:
+\[
+  Q_y(n) \coloneqq
+  \begin{cases}
+    5\, T_0(n)^2 - 24n\, E_0(n), & g = 0, \\
+    20\bigl(R\, T_0(n) - E_0(n)\bigr) - 24n\, R^2, & g > 0.
+  \end{cases}
+\]
+Here $Q_y(n)$ is a polynomial of degree at most $2$ in $n$. Evaluating its Newton forward differences at $n = 26 + j$ ($j \in \Z_{\ge 0}$), exact integer arithmetic confirms that for all $749$ noncentral rays, $\Delta^0_y > 0$, $\Delta^1_y \ge 0$, $\Delta^2_y \ge 0$, and $\Delta^3_y = 0$. Hence $Q_y(n) > 0$ for every $n \ge 26$. By Lemma~\ref{lem:shift-inv} and Lemma~\ref{lem:lift}, $\lambda^{\mathrm{ct}}_{5,n}$ is the unique maximizer of $F$ on $\mathcal{Q}_{5,n}(\mathcal{V}_5)$, and hence on both $\APPT_{5,n}$ and $\ASEP_{5,n}$, for all $n \ge 26$. (As a cross-check, direct enumeration of all lifted vertices across $26 \le n \le 40$ confirms the identical result.)
+
+\paragraph{Exclusion of the tied outer vertex at $n = 25$.}
+At $n = 25$ ($d = 125$), exact evaluation of every lifted vertex of $\mathcal{Q}_{5,25}(\mathcal{V}_5)$ yields $\max F = 5/(24 \cdot 25) = 1/120$, attained by exactly two normalized vertices: the central spectrum $\lambda^{\mathrm{ct}}_{5,25}$ and one extraneous three-level spectrum
+\[
+  \tilde{\lambda} \coloneqq \frac{\bigl(9,\, 4^{[39]},\, 3^{[85]}\bigr)}{420}.
+\]
+Because $F$ is strictly convex, any $\lambda \in \APPT_{5,25} \subseteq \mathcal{Q}_{5,25}(\mathcal{V}_5)$ attaining $F(\lambda) = 1/120$ must be a convex combination of $\lambda^{\mathrm{ct}}_{5,25}$ and $\tilde{\lambda}$—in fact, strict convexity forces $\lambda \in \{\lambda^{\mathrm{ct}}_{5,25}, \tilde{\lambda}\}$. We now show $\tilde{\lambda} \notin \APPT_{5,25}$.
+
+For $\tilde{\lambda}$, the smallest $s_5 = 15$ entries are all equal to $3/420$, while the largest $r_5 = 10$ entries consist of one $9/420$ and nine copies of $4/420$. After rescaling by $420$, the canonical Hildebrand matrix $L(\tilde{\lambda})$ placing the largest entry on pair $(1,2)$ has diagonal entries $2 \cdot 3 = 6$, off-diagonal entry $3 - 9 = -6$ at $(1,2)$ and $(2,1)$, and off-diagonal entry $3 - 4 = -1$ at all remaining pairs:
+\[
+  420\, L(\tilde{\lambda}) =
+  \begin{pmatrix}
+    6 & -6 & -1 & -1 & -1 \\
+    -6 & 6 & -1 & -1 & -1 \\
+    -1 & -1 & 6 & -1 & -1 \\
+    -1 & -1 & -1 & 6 & -1 \\
+    -1 & -1 & -1 & -1 & 6
+  \end{pmatrix}.
+\]
+Testing the nonnegative vector $u = (6, 6, 1, 0, 0)^\top$ gives
+\[
+  u^\top \bigl(420\, L(\tilde{\lambda})\bigr) u
+  \;=\; 6(36 + 36 + 1) - 12(36) - 2(6 + 6)
+  \;=\; 438 - 432 - 24 \;=\; -18 \;<\; 0.
+\]
+Hence $L(\tilde{\lambda}) \not\succeq 0$, so $\tilde{\lambda} \notin \APPT_{5,25}$ by Hildebrand's theorem~\cite{Hildebrand2007}. (Even more directly, $e_1 + e_2$ is a null vector of $420\,L(\tilde{\lambda})$ whose image $(-2, -2, -2)^\top$ on the last three coordinates is nonzero, immediately violating positive semidefiniteness.) Therefore $\lambda^{\mathrm{ct}}_{5,25}$ is the unique maximizer in both $\APPT_{5,25}$ and $\ASEP_{5,25}$, completing the proof of Theorem~\ref{thm:5xn}. \hfill $\square$
+
+\begin{remark}
+For $5 \le n \le 24$, the three $0/1$ cuts in $\mathcal{V}_5$ leave a strictly positive outer-polytope excess. Closing $5 \le n \le 24$ by the same method would require adding integer test vectors analogous to $v^{(3)}, v^{(4)}$ in Theorem~\ref{thm:4xn} inside a $25$-dimensional cone.
+\end{remark}
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:sharp10}: Sharpness of $m=10$ in Tran's Family}
+\label{sec:sharp10}
+%======================================================================
+
+In~\cite[Section~4]{Tran2026Purity}, Tran constructs a family of full-rank APPT boundary spectra with three distinct eigenvalues for any $m \ge 3$, $n \ge m$, multiplicity $h \in [r_m, mn - s_m]$, and real parameter $t > 1$. Setting $C = (m + 2t - 3)/2$, $B = C + 1$, and $A = 3C - (m-2)/t$, the unnormalized spectrum is $\bigl(A,\, B^{[h-1]},\, C^{[mn-h]}\bigr)$. At $m = 10$, $h = 160$, $t = 7/2$, this family gives the counterexamples at $n = 38$ (with purity excess $165{,}316 / 2{,}864{,}737{,}832{,}445$) and $n = 40$ (excess $395 / 6{,}849{,}723{,}276$).
+
+To analyze all $t > 1$ simultaneously without floating-point error, substitute $u \coloneqq t - 1 > 0$ and rescale the three weights by $2t = 2(1+u) > 0$. This clears denominators and produces exact quadratic integer polynomials in $u$:
+\begin{align*}
+  \tilde{A}(u) &= (m+1) + (3m+3)u + 6u^2, \\
+  \tilde{B}(u) &= (m+1) + (m+3)u + 2u^2, \\
+  \tilde{C}(u) &= (m-1) + (m+1)u + 2u^2.
+\end{align*}
+Note that at $u = 0$ ($t = 1$), the spectrum degenerates to the two-level central family $\bigl((m+1)^{[h]},\, (m-1)^{[mn-h]}\bigr)$. Writing $\tilde{T}(u) = \tilde{A}(u) + (h-1)\tilde{B}(u) + (mn-h)\tilde{C}(u)$ and $\tilde{E}(u) = \tilde{A}(u)^2 + (h-1)\tilde{B}(u)^2 + (mn-h)\tilde{C}(u)^2$, for any rational purity benchmark $P = a/b$ we consider the quartic purity-deficit polynomial
+\begin{equation}
+\label{eq:quartic-D}
+  D_{m,n,h,P}(u) \;\coloneqq\; a\,\tilde{T}(u)^2 - b\,\tilde{E}(u)
+  \;=\; \sum_{i=0}^{4} q_i(h)\, u^i.
+\end{equation}
+Proving $F\bigl(\lambda(m,n,h,t)\bigr) \le P$ for all $t > 1$ is equivalent to showing $D_{m,n,h,P}(u) \ge 0$ for all $u > 0$.
+
+\paragraph{Case 1: Finite range ($m \le n < 2m^2 - 4$).}
+Take $P = \Pconj(m,n) = a/b$ in lowest terms. Under the bijection $u = v/(1-v)$ mapping $v \in [0, 1)$ onto $u \in [0, \infty)$, multiplying~\eqref{eq:quartic-D} by $(1-v)^4$ yields a degree-$4$ polynomial on $[0, 1]$:
+\[
+  (1-v)^4 D_{m,n,h,P}\!\left(\frac{v}{1-v}\right)
+  \;=\; \sum_{i=0}^{4} q_i(h)\, v^i (1-v)^{4-i}
+  \;=\; \sum_{i=0}^{4} \frac{q_i(h)}{\binom{4}{i}} B_{i,4}(v),
+\]
+where $B_{i,4}(v) = \binom{4}{i} v^i (1-v)^{4-i}$ are the degree-$4$ Bernstein basis polynomials on $[0,1]$. Scaling by $12 = \operatorname{lcm}\{\binom{4}{i}\}$ produces an integer Bernstein coefficient vector $\bigl(12 q_0,\, 3 q_1,\, 2 q_2,\, 3 q_3,\, 12 q_4\bigr)$. Because the Bernstein basis is nonnegative on $[0,1]$, nonnegativity of all coefficients certifies $D_{m,n,h,P}(u) \ge 0$ on $[0,\infty)$. If any coefficient is negative, exact de Casteljau midpoint subdivision (performed purely in integers by scaling by $2^4 = 16$ at each split) partitions $[0,1]$ into subintervals until every subinterval has nonnegative Bernstein coefficients.
+
+Running this exact integer procedure across all $m \in \{4, \dots, 9\}$, all $m \le n < 2m^2 - 4$, and all $h \in [r_m, mn - s_m]$ certifies all **$195{,}810$** admissible triples $(m,n,h)$ with a maximum subdivision depth of only $2$. The same check also certifies the $m=3$ base case ($176$ finite triples, depth at most $2$).
+
+\paragraph{Case 2: Unbounded range ($n \ge 2m^2 - 4$).}
+Although~\cite[Theorem~A]{Tran2026Purity} already covers $n \ge 2m^2 - 4$, we obtain an elementary, self-contained proof directly from~\eqref{eq:quartic-D} using the central branch benchmark $P_{\mathrm{ct}}(m,n) \le \Pconj(m,n)$. Fix $m \in \{3, \dots, 9\}$ and split $n = (2m^2 - 4) + e + 2j$ into its two parity progressions ($e \in \{0, 1\}$, $j \in \Z_{\ge 0}$). We verify that every coefficient $q_i(h)$ ($0 \le i \le 4$) is nonnegative for all $h \in [0, mn]$ (and hence for all $h \in [r_m, mn-s_m]$):
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{$i = 0$:} Set $h_0 \coloneqq \lceil (m-1)n/2 \rceil$, which is affine in $j$ along each fixed parity. Expanding $q_0(h)$ around $h_0$ gives $q_0(h_0) = 0$ identically and $q_0(h_0 + y) = a_0 y^2 + b_0 y$. For any integer $y$, $|y| \le y^2$, so $a_0 \ge |b_0|$ (i.e., $a_0 - b_0 \ge 0$ and $a_0 + b_0 \ge 0$) certifies $q_0(h) \ge 0$ for every integer $h$.
+  \item \emph{$i \in \{1, 2\}$:} Writing $q_i(h) = a_i h^2 + b_i h + c_i$, we certify $a_i > 0$ and $4a_i c_i - b_i^2 \ge 0$, which guarantees $q_i(h) \ge 0$ for all real $h$.
+  \item \emph{$i \in \{3, 4\}$:} The quadratic coefficient $a_i$ vanishes identically, so $q_i(h)$ is affine in $h$; checking $q_i(0) \ge 0$ and $q_i(mn) \ge 0$ certifies $q_i(h) \ge 0$ throughout $[0, mn]$.
+\end{enumerate}
+Along each fixed parity progression $n = n_0 + 2j$, the benchmark numerator has degree at most $1$ in $j$, the denominator has degree at most $2$, and the resulting sign expressions and discriminants are polynomials in $j$ of degree at most $6$. Computing their exact integer Newton forward differences from eight samples $j = 0, \dots, 7$ certifies every vanishing identity ($q_0(h_0) \equiv 0$, $a_3 \equiv 0$, $a_4 \equiv 0$) and verifies that every sign polynomial has nonnegative Newton differences (with strictly positive constant term for $a_1, a_2$) across all $12$ progressions for $4 \le m \le 9$ (as well as the $2$ progressions for $m=3$). Thus $D_{m,n,h,\Pconj}(u) \ge D_{m,n,h,P_{\mathrm{ct}}}(u) \ge 0$ for all $u \ge 0$.
+
+Together with Tran's $m=10$ counterexamples~\cite{Tran2026Purity} (re-verified in the same script with exact excess $165{,}316/2{,}864{,}737{,}832{,}445$ at $n=38$), this proves Theorem~\ref{thm:sharp10}. \hfill $\square$
+
+%======================================================================
+\section{Formal Verification and Concluding Remarks}
+\label{sec:formal}
+%======================================================================
+
+\subsection{Lean~4 formalization and verification boundary}
+
+Because computer-assisted proofs of spectral inequalities can be vulnerable to floating-point rounding or overlooked extreme rays, we formalized the entire computational and convex-geometric core of Theorem~\ref{thm:4xn} in Lean~4 (toolchain \texttt{v4.19.0}, pinned Mathlib \texttt{v4.19.0}). Table~\ref{tab:lean} summarizes the public theorems audited by Lean's \texttt{collectAxioms} command during \texttt{lake build}. All finite arithmetic checks execute by kernel reduction without \texttt{native\_decide}, so neither Python nor any external solver enters the Lean trust base.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Machine-checked Lean~4 theorems certifying the spectral and polytope core of Theorem~\ref{thm:4xn}. Standard axioms denote Lean's foundational triple \{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}.}
+\label{tab:lean}
+\vspace{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean declaration & Certified mathematical content & Axioms used \\
+\midrule
+\texttt{APPT.four\_vectors} & Exact gap coefficients of~\eqref{eq:four-vectors} from sorted products & \texttt{propext} \\
+\texttt{APPT.cone\_complete} & Completeness of the $225$ rays over $\R_{\ge 0}^{16}$ & Standard \\
+\texttt{APPT.ray\_extreme}, \texttt{primitive} & Primitivity and extremality of all $225$ rays & Standard \\
+\texttt{APPT.expanded\_complete} & Restoration of all middle gap columns $6 \le j \le 4n-10$ & Standard \\
+\texttt{APPT.all\_finite} & Exact purity upper bound \& strict deficit ($9{,}564$ lifts, $4\le n\le 15$) & None \\
+\texttt{APPT.all\_signs} & All $448$ cubic Newton forward-difference signs ($n \ge 16$) & \texttt{propext} \\
+\texttt{APPT.central\_optimum} & Exact central block-size optimizer $h = \lceil 3n/2 \rceil$ & Standard \\
+\texttt{APPT.polytope\_bound}, \texttt{attained} & Real convex-hull purity maximum and uniqueness for all $n \ge 4$ & Standard \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We state the formal boundary explicitly: the Lean project certifies the $16$-dimensional real cone, its gap-lifting completeness, all finite and infinite vertex purity inequalities, and attainment and uniqueness on the real convex hull of normalized generators. The remaining analytical bridges—Proposition~\ref{prop:vcut} (validity of the four cuts on $\APPT_{4,n}$ via von Neumann's trace inequality), normalization of finite conic combinations into convex combinations, and Tran's inclusion $\mathcal{P}_{4,n} \subseteq \ASEP_{4,n}$~\cite{Tran2026Purity}—are proved cleanly in Sections~\ref{sec:prelim}--\ref{sec:4xn} without formalizing density matrices or partial transposition in Lean.
+
+For Theorems~\ref{thm:5xn} and~\ref{thm:sharp10}, standalone zero-dependency Python scripts execute all arithmetic purely in exact integers and \texttt{fractions.Fraction}, independently cross-checking the $750$ extreme rays of $\mathcal{K}_5(\mathcal{V}_5)$ by both double description and signed minors.
+
+\subsection{Open problems}
+
+Our results narrow the unresolved frontier of the inscribed-polytope purity conjecture~\cite{AhiableKothakondaWinter2026} to the finite set of low dimensions $m \in \{5, 6, 7, 8, 9\}$ (specifically $5 \le n \le 24$ for $m=5$, and $m \le n < 2m^2-4$ or $2m^2-m-4$ for $6 \le m \le 9$). Two concrete questions stand out:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Minimal failure dimension of Conjecture~6.7.} Theorem~\ref{thm:sharp10} rules out Tran's simple-head three-level family for all $m \le 9$, and extensive numerical optimization over multi-level and split-tail spectra likewise found no violation for $m \le 9$. Does Conjecture~6.7 actually hold for \emph{all} $m \le 9$, making $m = 10$ the true global threshold, or does a higher-multiplicity head construction yield a counterexample at some $m \in \{5,\dots,9\}$?
+  \item \emph{Completing $5 \otimes n$.} Can a small collection of integer test vectors—analogous to $v^{(3)}, v^{(4)}$ in~\eqref{eq:four-vectors}—close the remaining twenty dimensions $5 \le n \le 24$ in Theorem~\ref{thm:5xn}?
+\end{enumerate}
+
+%======================================================================
+\section*{Acknowledgments and Code Availability}
+%======================================================================
+
+The author thanks the developers of Lean~4 and Mathlib for maintaining the formal verification ecosystem. Large-language-model reasoning assistants were used during numerical exploration, search for the integer cut vectors in~\eqref{eq:four-vectors}, and drafting of the Lean~4 formalization; every mathematical proof, exact integer certificate, and formal theorem was independently audited and verified deterministically by exact rational arithmetic and the Lean~4 kernel, and the author takes full responsibility for all results.
+
+All exact Python verification scripts, JSON certificates, and the complete Lean~4 project (\texttt{APPT}) needed to reproduce Theorems~\ref{thm:4xn}--\ref{thm:sharp10} are publicly available in the companion repository.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}
